@@ -9,6 +9,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -29,6 +30,7 @@ interface Props {
 
 export default function EditIssueDialog({ open, onClose, issue, onSuccess }: Props) {
   const [title, setTitle] = useState(issue.title);
+  const [description, setDescription] = useState(issue.description ?? "");
   const [status, setStatus] = useState(issue.status);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -42,7 +44,7 @@ export default function EditIssueDialog({ open, onClose, issue, onSuccess }: Pro
     const res = await fetch(`/api/issues/${issue.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, status }),
+      body: JSON.stringify({ title, description: description.trim() || null, status }),
     });
 
     setLoading(false);
@@ -60,6 +62,7 @@ export default function EditIssueDialog({ open, onClose, issue, onSuccess }: Pro
 
   function handleClose() {
     setTitle(issue.title);
+    setDescription(issue.description ?? "");
     setStatus(issue.status);
     setError("");
     setConfirmDelete(false);
@@ -74,12 +77,22 @@ export default function EditIssueDialog({ open, onClose, issue, onSuccess }: Pro
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="title">Título</Label>
+            <Label htmlFor="edit-title">Título</Label>
             <Input
-              id="title"
+              id="edit-title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="edit-description">Descrição (opcional)</Label>
+            <Textarea
+              id="edit-description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              rows={3}
+              placeholder="Detalhes adicionais sobre o problema..."
             />
           </div>
           <div className="space-y-2">

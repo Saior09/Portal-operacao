@@ -9,6 +9,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 
@@ -29,6 +30,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 export default function AddIssueDialog({ open, onClose, clientId, category, onSuccess }: Props) {
   const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -41,17 +43,23 @@ export default function AddIssueDialog({ open, onClose, clientId, category, onSu
     const res = await fetch(`/api/clients/${clientId}/issues`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ category, title: title.trim() }),
+      body: JSON.stringify({
+        category,
+        title: title.trim(),
+        description: description.trim() || null,
+      }),
     });
 
     setLoading(false);
     if (!res.ok) { setError("Erro ao criar item."); return; }
     setTitle("");
+    setDescription("");
     onSuccess();
   }
 
   function handleClose() {
     setTitle("");
+    setDescription("");
     setError("");
     onClose();
   }
@@ -64,7 +72,7 @@ export default function AddIssueDialog({ open, onClose, clientId, category, onSu
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="title">Título / Descrição</Label>
+            <Label htmlFor="title">Título</Label>
             <Input
               id="title"
               placeholder="Ex: Protocolo PJCALC — Pendente instalação MNI 3.0"
@@ -72,6 +80,16 @@ export default function AddIssueDialog({ open, onClose, clientId, category, onSu
               onChange={(e) => setTitle(e.target.value)}
               required
               autoFocus
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="description">Descrição (opcional)</Label>
+            <Textarea
+              id="description"
+              placeholder="Detalhes adicionais sobre o problema..."
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              rows={3}
             />
           </div>
           {error && <p className="text-sm text-destructive">{error}</p>}

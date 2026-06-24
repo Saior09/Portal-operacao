@@ -19,8 +19,15 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   const allowed = await canAccessIssue(session.user.id, session.user.role, params.id);
   if (!allowed) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
-  const data = await req.json();
-  const issue = await db.issue.update({ where: { id: params.id }, data });
+  const { title, description, status } = await req.json();
+  const issue = await db.issue.update({
+    where: { id: params.id },
+    data: {
+      ...(title !== undefined && { title }),
+      ...(description !== undefined && { description: description?.trim() || null }),
+      ...(status !== undefined && { status }),
+    },
+  });
   return NextResponse.json(issue);
 }
 

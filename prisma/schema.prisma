@@ -62,24 +62,26 @@ model UserClient {
 }
 
 model Issue {
-  id        String   @id @default(cuid())
-  clientId  String
-  category  Category
-  title     String
-  status    Status   @default(PENDING)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id          String   @id @default(cuid())
+  clientId    String
+  category    Category
+  title       String
+  description String?
+  status      Status   @default(PENDING)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   client  Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
   updates IssueUpdate[]
 }
 
 model IssueUpdate {
-  id        String   @id @default(cuid())
-  issueId   String
-  content   String
-  authorId  String
-  createdAt DateTime @default(now())
+  id          String   @id @default(cuid())
+  issueId     String
+  title       String   @map("content")
+  description String?
+  authorId    String
+  createdAt   DateTime @default(now())
 
   issue  Issue @relation(fields: [issueId], references: [id], onDelete: Cascade)
   author User  @relation(fields: [authorId], references: [id])

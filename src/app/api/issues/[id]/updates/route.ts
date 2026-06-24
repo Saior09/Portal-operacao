@@ -35,13 +35,18 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   const allowed = await canAccessIssue(session.user.id, session.user.role, params.id);
   if (!allowed) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
-  const { content } = await req.json();
-  if (!content?.trim()) {
-    return NextResponse.json({ error: "Conteúdo é obrigatório" }, { status: 400 });
+  const { title, description } = await req.json();
+  if (!title?.trim()) {
+    return NextResponse.json({ error: "Título é obrigatório" }, { status: 400 });
   }
 
   const update = await db.issueUpdate.create({
-    data: { issueId: params.id, content: content.trim(), authorId: session.user.id },
+    data: {
+      issueId: params.id,
+      title: title.trim(),
+      description: description?.trim() || null,
+      authorId: session.user.id,
+    },
     include: { author: { select: { name: true } } },
   });
 

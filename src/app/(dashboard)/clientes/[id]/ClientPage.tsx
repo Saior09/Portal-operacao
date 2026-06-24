@@ -4,6 +4,7 @@ import { useState, useCallback, useEffect } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -11,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Plus, ExternalLink } from "lucide-react";
+import { Plus, ExternalLink, Search } from "lucide-react";
 import IssueCard, { Issue } from "@/components/IssueCard";
 import AddIssueDialog from "@/components/AddIssueDialog";
 
@@ -36,6 +37,7 @@ export default function ClientPage({ clientId, clientName, grafanaUrl }: Props) 
   const [loading, setLoading] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [order, setOrder] = useState<string>("desc");
+  const [searchQuery, setSearchQuery] = useState("");
   const [showAddIssue, setShowAddIssue] = useState(false);
 
   const fetchIssues = useCallback(async () => {
@@ -51,6 +53,15 @@ export default function ClientPage({ clientId, clientName, grafanaUrl }: Props) 
   useEffect(() => {
     fetchIssues();
   }, [fetchIssues]);
+
+  const q = searchQuery.trim().toLowerCase();
+  const filteredIssues = q
+    ? issues.filter(
+        (i) =>
+          i.title.toLowerCase().includes(q) ||
+          (i.description ?? "").toLowerCase().includes(q)
+      )
+    : issues;
 
   return (
     <div className="space-y-6">
@@ -69,7 +80,7 @@ export default function ClientPage({ clientId, clientName, grafanaUrl }: Props) 
         )}
       </div>
 
-      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as CategoryKey)}>
+      <Tabs value={activeTab} onValueChange={(v) => { setActiveTab(v as CategoryKey); setSearchQuery(""); }}>
         <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
           <TabsList className="h-auto flex-wrap">
             {CATEGORIES.map((cat) => {
@@ -118,27 +129,41 @@ export default function ClientPage({ clientId, clientName, grafanaUrl }: Props) 
 
         {CATEGORIES.map((cat) => (
           <TabsContent key={cat.key} value={cat.key} className="mt-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-muted-foreground">
-                {loading ? "Carregando..." : `${issues.length} item(s)`}
-              </p>
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1">
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+                <Input
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Buscar por título ou descrição..."
+                  className="pl-8 h-8 text-xs"
+                />
+              </div>
               <Button
                 size="sm"
                 onClick={() => setShowAddIssue(true)}
-                className="h-8"
+                className="h-8 shrink-0"
               >
                 <Plus className="h-4 w-4 mr-1" />
                 Novo item
               </Button>
             </div>
 
-            {!loading && issues.length === 0 && (
+            <p className="text-xs text-muted-foreground">
+              {loading
+                ? "Carregando..."
+                : q
+                ? `${filteredIssues.length} resultado(s) para "${searchQuery}"`
+                : `${issues.length} item(s)`}
+            </p>
+
+            {!loading && filteredIssues.length === 0 && (
               <div className="text-center py-12 text-muted-foreground text-sm border rounded-lg">
-                Nenhum item encontrado para este filtro.
+                {q ? "Nenhum resultado encontrado para esta busca." : "Nenhum item encontrado para este filtro."}
               </div>
             )}
 
-            {issues.map((issue) => (
+            {filteredIssues.map((issue) => (
               <IssueCard key={issue.id} issue={issue} onRefresh={fetchIssues} />
             ))}
           </TabsContent>

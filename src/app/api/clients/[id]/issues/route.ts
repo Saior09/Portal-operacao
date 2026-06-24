@@ -50,13 +50,13 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   const allowed = await canAccessClient(session.user.id, session.user.role, params.id);
   if (!allowed) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
-  const { category, title } = await req.json();
+  const { category, title, description } = await req.json();
   if (!category || !title) {
     return NextResponse.json({ error: "Categoria e título são obrigatórios" }, { status: 400 });
   }
 
   const issue = await db.issue.create({
-    data: { clientId: params.id, category, title },
+    data: { clientId: params.id, category, title, description: description?.trim() || null },
   });
 
   return NextResponse.json(issue, { status: 201 });

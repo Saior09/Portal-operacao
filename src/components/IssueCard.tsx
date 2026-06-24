@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ChevronDown, ChevronUp, Plus, CheckCircle2, Clock } from "lucide-react";
@@ -10,7 +10,8 @@ import EditIssueDialog from "./EditIssueDialog";
 
 export interface IssueUpdate {
   id: string;
-  content: string;
+  title: string;
+  description?: string | null;
   createdAt: string;
   author: { name: string };
 }
@@ -18,6 +19,7 @@ export interface IssueUpdate {
 export interface Issue {
   id: string;
   title: string;
+  description?: string | null;
   status: "PENDING" | "RESOLVED";
   category: string;
   createdAt: string;
@@ -30,125 +32,175 @@ interface Props {
   onRefresh: () => void;
 }
 
-export default function IssueCard({ issue, onRefresh }: Props) {
+function formatDate(iso: string) {
+  return new Date(iso).toLocaleDateString("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function UpdateHistoryItem({ upd }: { upd: IssueUpdate }) {
   const [expanded, setExpanded] = useState(false);
+
+  return (
+    <div className="text-sm border-l-2 border-muted pl-3 py-1.5">
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex-1 min-w-0">
+          <p className="font-medium text-foreground/90">{upd.title}</p>
+          {upd.description && (
+            <p className={`text-muted-foreground mt-0.5 ${expanded ? "" : "line-clamp-1"}`}>
+              {upd.description}
+            </p>
+          )}
+          <p className="text-xs text-muted-foreground mt-1 opacity-70">
+            {upd.author.name} · {formatDate(upd.createdAt)}
+          </p>
+        </div>
+        {upd.description && (
+          <button
+            onClick={() => setExpanded(!expanded)}
+            className="shrink-0 text-muted-foreground hover:text-foreground mt-0.5 p-0.5 rounded"
+          >
+            {expanded
+              ? <ChevronUp className="h-3.5 w-3.5" />
+              : <ChevronDown className="h-3.5 w-3.5" />}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function IssueCard({ issue, onRefresh }: Props) {
+  const [cardExpanded, setCardExpanded] = useState(false);
+  const [historyExpanded, setHistoryExpanded] = useState(false);
   const [allUpdates, setAllUpdates] = useState<IssueUpdate[] | null>(null);
   const [loadingUpdates, setLoadingUpdates] = useState(false);
   const [showAddUpdate, setShowAddUpdate] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
 
   const latestUpdate = issue.updates[0];
+  const isResolved = issue.status === "RESOLVED";
 
-  async function loadAllUpdates() {
-    if (allUpdates) {
-      setExpanded(!expanded);
-      return;
+  async function toggleHistory() {
+    if (!allUpdates) {
+      setLoadingUpdates(true);
+      const res = await fetch(`/api/issues/${issue.id}/updates`);
+      const data = await res.json();
+      setAllUpdates(data);
+      setLoadingUpdates(false);
+      setHistoryExpanded(true);
+    } else {
+      setHistoryExpanded(!historyExpanded);
     }
-    setLoadingUpdates(true);
-    const res = await fetch(`/api/issues/${issue.id}/updates`);
-    const data = await res.json();
-    setAllUpdates(data);
-    setLoadingUpdates(false);
-    setExpanded(true);
-  }
-
-  function formatDate(iso: string) {
-    return new Date(iso).toLocaleDateString("pt-BR", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
   }
 
   return (
     <>
-      <Card className={`border-l-4 ${issue.status === "RESOLVED" ? "border-l-green-500" : "border-l-amber-500"}`}>
-        <CardHeader className="pb-2 pt-3 px-4">
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-2 flex-1 min-w-0">
-              {issue.status === "RESOLVED" ? (
-                <CheckCircle2 className="h-4 w-4 text-green-500 shrink-0" />
-              ) : (
-                <Clock className="h-4 w-4 text-amber-500 shrink-0" />
-              )}
-              <button
-                onClick={() => setShowEdit(true)}
-                className="font-medium text-sm text-left hover:underline truncate"
-              >
-                {issue.title}
-              </button>
-            </div>
-            <Badge
-              variant={issue.status === "RESOLVED" ? "secondary" : "outline"}
-              className={`shrink-0 text-xs ${issue.status === "PENDING" ? "border-amber-500 text-amber-600" : ""}`}
-            >
-              {issue.status === "RESOLVED" ? "Resolvido" : "Pendente"}
-            </Badge>
+      <Card className={`border-l-4 ${isResolved ? "border-l-green-500" : "border-l-amber-500"}`}>
+        {/* Header */}
+        <div className="flex items-center gap-2 px-4 pt-3 pb-1.5">
+          {isResolved
+            ? <CheckCircle2 className="h-4 w-4 text-green-500 shrink-0" />
+            : <Clock className="h-4 w-4 text-amber-500 shrink-0" />}
+
+          <button
+            onClick={() => setShowEdit(true)}
+            className="flex-1 min-w-0 font-medium text-sm text-left hover:underline truncate"
+          >
+            {issue.title}
+          </button>
+
+          <Badge
+            variant={isResolved ? "secondary" : "outline"}
+            className={`shrink-0 text-xs ${!isResolved ? "border-amber-500 text-amber-600" : ""}`}
+          >
+            {isResolved ? "Resolvido" : "Pendente"}
+          </Badge>
+
+          <button
+            onClick={() => setCardExpanded(!cardExpanded)}
+            className="shrink-0 text-muted-foreground hover:text-foreground p-0.5 rounded"
+          >
+            {cardExpanded
+              ? <ChevronUp className="h-4 w-4" />
+              : <ChevronDown className="h-4 w-4" />}
+          </button>
+        </div>
+
+        {/* Issue description */}
+        {issue.description && (
+          <div className="px-4 pb-2">
+            <p className={`text-sm text-muted-foreground ${cardExpanded ? "" : "line-clamp-1"}`}>
+              {issue.description}
+            </p>
           </div>
-        </CardHeader>
+        )}
 
-        <CardContent className="px-4 pb-3 space-y-2">
-          {latestUpdate && (
-            <div className="text-sm text-muted-foreground bg-muted/50 rounded px-3 py-2">
-              <span className="font-medium text-foreground/80">Última atualização:</span>{" "}
-              {latestUpdate.content}
-              <div className="text-xs mt-1 opacity-70">
-                {latestUpdate.author.name} · {formatDate(latestUpdate.createdAt)}
-              </div>
-            </div>
-          )}
+        {/* Última atualização */}
+        {latestUpdate && (
+          <div className="mx-4 mb-2 bg-muted/50 rounded px-3 py-2">
+            <p className="text-xs font-medium text-muted-foreground mb-1">Última atualização</p>
+            <p className="text-sm font-medium text-foreground/90">{latestUpdate.title}</p>
+            {latestUpdate.description && (
+              <p className={`text-sm text-muted-foreground mt-0.5 ${cardExpanded ? "" : "line-clamp-1"}`}>
+                {latestUpdate.description}
+              </p>
+            )}
+            <p className="text-xs text-muted-foreground mt-1 opacity-70">
+              {latestUpdate.author.name} · {formatDate(latestUpdate.createdAt)}
+            </p>
+          </div>
+        )}
 
-          <div className="flex items-center justify-between pt-1">
-            <div className="flex gap-2">
+        {/* Footer */}
+        <div className="flex items-center justify-between px-4 pb-3 pt-1">
+          <div className="flex gap-1">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 text-xs px-2"
+              onClick={() => setShowAddUpdate(true)}
+            >
+              <Plus className="h-3 w-3 mr-1" />
+              Atualização
+            </Button>
+
+            {issue._count.updates > 0 && (
               <Button
                 variant="ghost"
                 size="sm"
                 className="h-7 text-xs px-2"
-                onClick={() => setShowAddUpdate(true)}
+                onClick={toggleHistory}
+                disabled={loadingUpdates}
               >
-                <Plus className="h-3 w-3 mr-1" />
-                Atualização
+                {loadingUpdates ? (
+                  "Carregando..."
+                ) : historyExpanded ? (
+                  <><ChevronUp className="h-3 w-3 mr-1" />Ocultar histórico</>
+                ) : (
+                  <><ChevronDown className="h-3 w-3 mr-1" />Ver histórico ({issue._count.updates})</>
+                )}
               </Button>
-
-              {issue._count.updates > 0 && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-7 text-xs px-2"
-                  onClick={loadAllUpdates}
-                  disabled={loadingUpdates}
-                >
-                  {loadingUpdates ? (
-                    "Carregando..."
-                  ) : expanded ? (
-                    <><ChevronUp className="h-3 w-3 mr-1" />Ocultar histórico</>
-                  ) : (
-                    <><ChevronDown className="h-3 w-3 mr-1" />Ver histórico ({issue._count.updates})</>
-                  )}
-                </Button>
-              )}
-            </div>
-
-            <span className="text-xs text-muted-foreground">
-              {formatDate(issue.createdAt)}
-            </span>
+            )}
           </div>
 
-          {expanded && allUpdates && (
-            <div className="space-y-2 border-t pt-3 mt-1">
-              {allUpdates.map((upd) => (
-                <div key={upd.id} className="text-sm border-l-2 border-muted pl-3 py-1">
-                  <p>{upd.content}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    {upd.author.name} · {formatDate(upd.createdAt)}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
+          <span className="text-xs text-muted-foreground">
+            {formatDate(issue.createdAt)}
+          </span>
+        </div>
+
+        {/* History */}
+        {historyExpanded && allUpdates && (
+          <div className="mx-4 pb-3 border-t pt-3 space-y-1">
+            {allUpdates.map((upd) => (
+              <UpdateHistoryItem key={upd.id} upd={upd} />
+            ))}
+          </div>
+        )}
       </Card>
 
       <AddUpdateDialog
@@ -158,7 +210,7 @@ export default function IssueCard({ issue, onRefresh }: Props) {
         onSuccess={() => {
           setShowAddUpdate(false);
           setAllUpdates(null);
-          setExpanded(false);
+          setHistoryExpanded(false);
           onRefresh();
         }}
       />

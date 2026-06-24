@@ -51,7 +51,7 @@ function UpdateHistoryItem({ upd }: { upd: IssueUpdate }) {
         <div className="flex-1 min-w-0">
           <p className="font-medium text-foreground/90">{upd.title}</p>
           {upd.description && (
-            <p className={`text-muted-foreground mt-0.5 ${expanded ? "" : "line-clamp-1"}`}>
+            <p className={`text-muted-foreground mt-0.5 break-words ${expanded ? "whitespace-pre-wrap" : "line-clamp-1"}`}>
               {upd.description}
             </p>
           )}
@@ -134,7 +134,7 @@ export default function IssueCard({ issue, onRefresh }: Props) {
         {/* Issue description */}
         {issue.description && (
           <div className="px-4 pb-2">
-            <p className={`text-sm text-muted-foreground ${cardExpanded ? "" : "line-clamp-1"}`}>
+            <p className={`text-sm text-muted-foreground break-words ${cardExpanded ? "whitespace-pre-wrap" : "line-clamp-1"}`}>
               {issue.description}
             </p>
           </div>
@@ -146,7 +146,7 @@ export default function IssueCard({ issue, onRefresh }: Props) {
             <p className="text-xs font-medium text-muted-foreground mb-1">Última atualização</p>
             <p className="text-sm font-medium text-foreground/90">{latestUpdate.title}</p>
             {latestUpdate.description && (
-              <p className={`text-sm text-muted-foreground mt-0.5 ${cardExpanded ? "" : "line-clamp-1"}`}>
+              <p className={`text-sm text-muted-foreground mt-0.5 break-words ${cardExpanded ? "whitespace-pre-wrap" : "line-clamp-1"}`}>
                 {latestUpdate.description}
               </p>
             )}

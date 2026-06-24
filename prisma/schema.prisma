@@ -10,6 +10,8 @@ datasource db {
 enum Role {
   RESIDENT
   CONSULTANT
+  N2
+  N3
   MANAGER
 }
 
@@ -41,7 +43,7 @@ model User {
 model Client {
   id        String   @id @default(cuid())
   name      String
-  zabbixUrl String?
+  grafanaUrl String? @map("zabbixUrl")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

@@ -27,9 +27,11 @@ const ROLE_LABELS: Record<string, string> = {
   MANAGER: "Gestor",
   CONSULTANT: "Consultor",
   RESIDENT: "Residente",
+  N2: "N2",
+  N3: "N3",
 };
 
-interface Client { id: string; name: string; zabbixUrl?: string | null }
+interface Client { id: string; name: string; grafanaUrl?: string | null }
 interface UserClient { client: { id: string; name: string } }
 interface User {
   id: string;
@@ -64,7 +66,7 @@ export default function AdminPanel({ initialUsers, initialClients }: Props) {
   const [clientDialog, setClientDialog] = useState<"create" | "edit" | null>(null);
   const [editingClient, setEditingClient] = useState<Client | null>(null);
   const [clientName, setClientName] = useState("");
-  const [clientZabbix, setClientZabbix] = useState("");
+  const [clientGrafana, setClientGrafana] = useState("");
   const [clientLoading, setClientLoading] = useState(false);
   const [clientError, setClientError] = useState("");
 
@@ -125,13 +127,13 @@ export default function AdminPanel({ initialUsers, initialClients }: Props) {
 
   function openCreateClient() {
     setEditingClient(null);
-    setClientName(""); setClientZabbix(""); setClientError("");
+    setClientName(""); setClientGrafana(""); setClientError("");
     setClientDialog("create");
   }
 
   function openEditClient(client: Client) {
     setEditingClient(client);
-    setClientName(client.name); setClientZabbix(client.zabbixUrl ?? "");
+    setClientName(client.name); setClientGrafana(client.grafanaUrl ?? "");
     setClientError("");
     setClientDialog("edit");
   }
@@ -139,7 +141,7 @@ export default function AdminPanel({ initialUsers, initialClients }: Props) {
   async function handleClientSubmit(e: React.FormEvent) {
     e.preventDefault();
     setClientLoading(true); setClientError("");
-    const body = { name: clientName, zabbixUrl: clientZabbix || null };
+    const body = { name: clientName, grafanaUrl: clientGrafana || null };
 
     if (clientDialog === "create") {
       const res = await fetch("/api/clients", {
@@ -222,8 +224,8 @@ export default function AdminPanel({ initialUsers, initialClients }: Props) {
               <CardContent className="py-3 px-4 flex items-center justify-between gap-3">
                 <div>
                   <p className="font-medium text-sm">{client.name}</p>
-                  {client.zabbixUrl && (
-                    <p className="text-xs text-muted-foreground truncate max-w-xs">{client.zabbixUrl}</p>
+                  {client.grafanaUrl && (
+                    <p className="text-xs text-muted-foreground truncate max-w-xs">{client.grafanaUrl}</p>
                   )}
                 </div>
                 <div className="flex gap-1 shrink-0">
@@ -266,6 +268,8 @@ export default function AdminPanel({ initialUsers, initialClients }: Props) {
                 <SelectContent>
                   <SelectItem value="RESIDENT">Residente</SelectItem>
                   <SelectItem value="CONSULTANT">Consultor</SelectItem>
+                  <SelectItem value="N2">N2</SelectItem>
+                  <SelectItem value="N3">N3</SelectItem>
                   <SelectItem value="MANAGER">Gestor</SelectItem>
                 </SelectContent>
               </Select>
@@ -307,8 +311,8 @@ export default function AdminPanel({ initialUsers, initialClients }: Props) {
               <Input value={clientName} onChange={(e) => setClientName(e.target.value)} required placeholder="Ex: PGUSP" />
             </div>
             <div className="space-y-2">
-              <Label>URL do Zabbix (opcional)</Label>
-              <Input type="url" value={clientZabbix} onChange={(e) => setClientZabbix(e.target.value)} placeholder="https://zabbix.exemplo.com/..." />
+              <Label>URL do Grafana (opcional)</Label>
+              <Input type="url" value={clientGrafana} onChange={(e) => setClientGrafana(e.target.value)} placeholder="https://grafana.exemplo.com/..." />
             </div>
             {clientError && <p className="text-sm text-destructive">{clientError}</p>}
             <DialogFooter>

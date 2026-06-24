@@ -2,7 +2,7 @@
 builder = "NIXPACKS"
 
 [deploy]
-preDeployCommand = "npx prisma migrate deploy"
+preDeployCommand = "npx prisma db push"
 startCommand = "npx next start"
 healthcheckPath = "/api/auth/session"
 healthcheckTimeout = 120

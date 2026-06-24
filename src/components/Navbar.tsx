@@ -17,6 +17,8 @@ const ROLE_LABELS: Record<string, string> = {
   MANAGER: "Gestor",
   CONSULTANT: "Consultor",
   RESIDENT: "Residente",
+  N2: "N2",
+  N3: "N3",
 };
 
 interface Props {

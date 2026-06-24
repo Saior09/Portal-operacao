@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { ExternalLink } from "lucide-react";
 
 async function getClients(userId: string, role: string) {
-  if (role === "MANAGER") {
+  if (["MANAGER", "N2", "N3"].includes(role)) {
     return db.client.findMany({
       orderBy: { name: "asc" },
       include: {
@@ -76,10 +76,10 @@ export default async function DashboardPage() {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  {client.zabbixUrl && (
+                  {client.grafanaUrl && (
                     <div className="flex items-center gap-1 text-xs text-muted-foreground">
                       <ExternalLink className="h-3 w-3" />
-                      <span>Zabbix disponível</span>
+                      <span>Grafana disponível</span>
                     </div>
                   )}
                 </CardContent>

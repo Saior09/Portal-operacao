@@ -27,10 +27,10 @@ type CategoryKey = (typeof CATEGORIES)[number]["key"];
 interface Props {
   clientId: string;
   clientName: string;
-  zabbixUrl?: string | null;
+  grafanaUrl?: string | null;
 }
 
-export default function ClientPage({ clientId, clientName, zabbixUrl }: Props) {
+export default function ClientPage({ clientId, clientName, grafanaUrl }: Props) {
   const [activeTab, setActiveTab] = useState<CategoryKey>("INFRASTRUCTURE");
   const [issues, setIssues] = useState<Issue[]>([]);
   const [loading, setLoading] = useState(false);
@@ -59,11 +59,11 @@ export default function ClientPage({ clientId, clientName, zabbixUrl }: Props) {
           <h1 className="text-2xl font-bold">{clientName}</h1>
           <p className="text-sm text-muted-foreground mt-0.5">Status geral de operação</p>
         </div>
-        {zabbixUrl && (
+        {grafanaUrl && (
           <Button variant="outline" size="sm" asChild>
-            <a href={zabbixUrl} target="_blank" rel="noopener noreferrer">
+            <a href={grafanaUrl} target="_blank" rel="noopener noreferrer">
               <ExternalLink className="h-4 w-4 mr-2" />
-              Abrir Zabbix
+              Abrir Grafana
             </a>
           </Button>
         )}

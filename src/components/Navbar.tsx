@@ -40,7 +40,7 @@ export default function Navbar({ user }: Props) {
       <header className="border-b bg-background sticky top-0 z-10">
         <div className="container mx-auto px-4 max-w-7xl h-14 flex items-center justify-between">
           <Link href="/" className="font-bold text-lg tracking-tight">
-            Portal de Operações
+            Painel Operacional
           </Link>
 
           <DropdownMenu>

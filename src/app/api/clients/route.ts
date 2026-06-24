@@ -6,7 +6,7 @@ export async function GET() {
   const session = await auth();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const isFullAccess = ["MANAGER", "N2", "N3"].includes(session.user.role);
+  const isFullAccess = ["MANAGER", "N2", "N3", "RELACIONAMENTO"].includes(session.user.role);
 
   if (isFullAccess) {
     const clients = await db.client.findMany({ orderBy: { name: "asc" } });

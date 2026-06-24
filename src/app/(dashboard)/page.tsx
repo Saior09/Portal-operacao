@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { ExternalLink } from "lucide-react";
 
 async function getClients(userId: string, role: string) {
-  if (["MANAGER", "N2", "N3"].includes(role)) {
+  if (["MANAGER", "N2", "N3", "RELACIONAMENTO"].includes(role)) {
     return db.client.findMany({
       orderBy: { name: "asc" },
       include: {

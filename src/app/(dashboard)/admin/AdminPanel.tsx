@@ -29,7 +29,10 @@ const ROLE_LABELS: Record<string, string> = {
   RESIDENT: "Residente",
   N2: "N2",
   N3: "N3",
+  RELACIONAMENTO: "Relacionamento",
 };
+
+const FULL_ACCESS_ROLES = ["MANAGER", "N2", "N3", "RELACIONAMENTO"];
 
 interface Client { id: string; name: string; grafanaUrl?: string | null }
 interface UserClient { client: { id: string; name: string } }
@@ -270,26 +273,33 @@ export default function AdminPanel({ initialUsers, initialClients }: Props) {
                   <SelectItem value="CONSULTANT">Consultor</SelectItem>
                   <SelectItem value="N2">N2</SelectItem>
                   <SelectItem value="N3">N3</SelectItem>
+                  <SelectItem value="RELACIONAMENTO">Relacionamento</SelectItem>
                   <SelectItem value="MANAGER">Gestor</SelectItem>
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-2">
-              <Label>Clientes</Label>
-              <div className="border rounded-md p-2 space-y-1 max-h-40 overflow-y-auto">
-                {clients.map((c) => (
-                  <label key={c.id} className="flex items-center gap-2 text-sm cursor-pointer hover:bg-muted/50 px-1 py-0.5 rounded">
-                    <input
-                      type="checkbox"
-                      checked={userClientIds.includes(c.id)}
-                      onChange={() => toggleClientId(c.id)}
-                      className="rounded"
-                    />
-                    {c.name}
-                  </label>
-                ))}
+            {FULL_ACCESS_ROLES.includes(userRole) ? (
+              <div className="rounded-md border border-dashed px-3 py-2 text-xs text-muted-foreground">
+                Este perfil acessa todos os clientes automaticamente.
               </div>
-            </div>
+            ) : (
+              <div className="space-y-2">
+                <Label>Clientes</Label>
+                <div className="border rounded-md p-2 space-y-1 max-h-40 overflow-y-auto">
+                  {clients.map((c) => (
+                    <label key={c.id} className="flex items-center gap-2 text-sm cursor-pointer hover:bg-muted/50 px-1 py-0.5 rounded">
+                      <input
+                        type="checkbox"
+                        checked={userClientIds.includes(c.id)}
+                        onChange={() => toggleClientId(c.id)}
+                        className="rounded"
+                      />
+                      {c.name}
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
             {userError && <p className="text-sm text-destructive">{userError}</p>}
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setUserDialog(null)}>Cancelar</Button>

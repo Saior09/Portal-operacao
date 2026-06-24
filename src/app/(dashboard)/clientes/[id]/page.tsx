@@ -11,7 +11,7 @@ export default async function ClienteDetailPage({ params }: Props) {
   const session = await auth();
   if (!session) redirect("/login");
 
-  const isFullAccess = ["MANAGER", "N2", "N3"].includes(session.user.role);
+  const isFullAccess = ["MANAGER", "N2", "N3", "RELACIONAMENTO"].includes(session.user.role);
 
   if (!isFullAccess) {
     const link = await db.userClient.findUnique({

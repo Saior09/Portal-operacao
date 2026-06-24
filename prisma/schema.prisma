@@ -12,6 +12,7 @@ enum Role {
   CONSULTANT
   N2
   N3
+  RELACIONAMENTO
   MANAGER
 }
 

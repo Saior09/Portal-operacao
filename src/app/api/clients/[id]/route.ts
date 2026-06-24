@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
 
 async function canAccessClient(userId: string, role: string, clientId: string) {
-  if (["MANAGER", "N2", "N3"].includes(role)) return true;
+  if (["MANAGER", "N2", "N3", "RELACIONAMENTO"].includes(role)) return true;
   const link = await db.userClient.findUnique({
     where: { userId_clientId: { userId, clientId } },
   });

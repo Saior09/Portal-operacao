@@ -21,6 +21,7 @@ const ROLE_LABELS: Record<string, string> = {
   RESIDENT: "Residente",
   N2: "N2",
   N3: "N3",
+  RELACIONAMENTO: "Relacionamento",
 };
 
 interface Props {
@@ -57,7 +58,7 @@ export default function Navbar({ user }: Props) {
             <DropdownMenuContent align="end" className="w-48">
               <div className="px-2 py-1.5">
                 <p className="text-sm font-medium">{user.name}</p>
-                <p className="text-xs text-muted-foreground">{user.email}</p>
+                <p className="text-xs text-muted-foreground break-all">{user.email}</p>
               </div>
               <DropdownMenuSeparator />
               {user.role === "MANAGER" && (

@@ -12,17 +12,28 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+type Status = "PENDING" | "WAITING_CLIENT" | "RESOLVED";
 
 interface Props {
   open: boolean;
   onClose: () => void;
   issueId: string;
+  currentStatus: Status;
   onSuccess: () => void;
 }
 
-export default function AddUpdateDialog({ open, onClose, issueId, onSuccess }: Props) {
+export default function AddUpdateDialog({ open, onClose, issueId, currentStatus, onSuccess }: Props) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [status, setStatus] = useState<Status>(currentStatus);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -31,6 +42,19 @@ export default function AddUpdateDialog({ open, onClose, issueId, onSuccess }: P
     if (!title.trim()) return;
     setLoading(true);
     setError("");
+
+    if (status !== currentStatus) {
+      const statusRes = await fetch(`/api/issues/${issueId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      if (!statusRes.ok) {
+        setError("Erro ao atualizar status.");
+        setLoading(false);
+        return;
+      }
+    }
 
     const res = await fetch(`/api/issues/${issueId}/updates`, {
       method: "POST",
@@ -51,6 +75,7 @@ export default function AddUpdateDialog({ open, onClose, issueId, onSuccess }: P
   function handleClose() {
     setTitle("");
     setDescription("");
+    setStatus(currentStatus);
     setError("");
     onClose();
   }
@@ -82,6 +107,19 @@ export default function AddUpdateDialog({ open, onClose, issueId, onSuccess }: P
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
             />
+          </div>
+          <div className="space-y-2">
+            <Label>Status</Label>
+            <Select value={status} onValueChange={(v) => setStatus(v as Status)}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="PENDING">Pendente</SelectItem>
+                <SelectItem value="WAITING_CLIENT">Aguardando cliente</SelectItem>
+                <SelectItem value="RESOLVED">Resolvido</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
           <DialogFooter>

@@ -253,6 +253,7 @@ export default function IssueCard({ issue, onRefresh }: Props) {
         open={showAddUpdate}
         onClose={() => setShowAddUpdate(false)}
         issueId={issue.id}
+        currentStatus={issue.status}
         onSuccess={() => {
           setShowAddUpdate(false);
           setAllUpdates(null);

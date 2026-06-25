@@ -42,6 +42,19 @@ function formatDate(iso: string) {
   });
 }
 
+function timeOpen(iso: string): { text: string; cls: string } {
+  const ms = Date.now() - new Date(iso).getTime();
+  const hours = Math.floor(ms / 3600000);
+  const days = Math.floor(ms / 86400000);
+  const weeks = Math.floor(days / 7);
+
+  if (weeks >= 2)  return { text: `Aberto há ${weeks} sem.`, cls: "text-red-500" };
+  if (days >= 5)   return { text: `Aberto há ${days}d`,     cls: "text-orange-500" };
+  if (days >= 2)   return { text: `Aberto há ${days}d`,     cls: "text-amber-500" };
+  if (days >= 1)   return { text: `Aberto há ${days}d`,     cls: "text-muted-foreground" };
+  return           { text: `Aberto há ${hours}h`,           cls: "text-muted-foreground" };
+}
+
 function UpdateHistoryItem({ upd }: { upd: IssueUpdate }) {
   const [expanded, setExpanded] = useState(false);
 
@@ -188,9 +201,15 @@ export default function IssueCard({ issue, onRefresh }: Props) {
             )}
           </div>
 
-          <span className="text-xs text-muted-foreground">
-            {formatDate(issue.createdAt)}
-          </span>
+          {isResolved ? (
+            <span className="text-xs text-muted-foreground">
+              {formatDate(issue.createdAt)}
+            </span>
+          ) : (
+            <span className={`text-xs font-medium ${timeOpen(issue.createdAt).cls}`}>
+              {timeOpen(issue.createdAt).text}
+            </span>
+          )}
         </div>
 
         {/* History */}

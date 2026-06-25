@@ -21,6 +21,7 @@ export interface Issue {
   title: string;
   description?: string | null;
   status: "PENDING" | "WAITING_CLIENT" | "RESOLVED";
+  waitingSince?: string | null;
   category: string;
   createdAt: string;
   updates: IssueUpdate[];
@@ -225,9 +226,16 @@ export default function IssueCard({ issue, onRefresh }: Props) {
               {formatDate(issue.createdAt)}
             </span>
           ) : (
-            <span className={`text-xs font-medium ${timeOpen(issue.createdAt).cls}`}>
-              {cfg.timePrefix} há {timeOpen(issue.createdAt).duration}
-            </span>
+            <div className="flex flex-col items-end gap-0.5">
+              <span className={`text-xs font-medium ${timeOpen(issue.createdAt).cls}`}>
+                Aberto há {timeOpen(issue.createdAt).duration}
+              </span>
+              {issue.status === "WAITING_CLIENT" && issue.waitingSince && (
+                <span className="text-xs font-medium text-blue-500">
+                  Aguardando há {timeOpen(issue.waitingSince).duration}
+                </span>
+              )}
+            </div>
           )}
         </div>
 

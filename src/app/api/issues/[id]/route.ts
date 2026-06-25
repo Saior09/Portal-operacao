@@ -25,7 +25,10 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     data: {
       ...(title !== undefined && { title }),
       ...(description !== undefined && { description: description?.trim() || null }),
-      ...(status !== undefined && { status }),
+      ...(status !== undefined && {
+        status,
+        waitingSince: status === "WAITING_CLIENT" ? new Date() : null,
+      }),
     },
   });
   return NextResponse.json(issue);

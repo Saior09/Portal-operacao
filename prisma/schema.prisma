@@ -67,11 +67,12 @@ model Issue {
   id          String   @id @default(cuid())
   clientId    String
   category    Category
-  title       String
-  description String?
-  status      Status   @default(PENDING)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  title        String
+  description  String?
+  status       Status    @default(PENDING)
+  waitingSince DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
   client  Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
   updates IssueUpdate[]

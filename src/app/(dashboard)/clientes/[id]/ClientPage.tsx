@@ -84,18 +84,28 @@ export default function ClientPage({ clientId, clientName, grafanaUrl }: Props) 
         <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
           <TabsList className="h-auto flex-wrap">
             {CATEGORIES.map((cat) => {
-              const count = issues.filter(
+              const pendingCount = issues.filter(
                 (i) => i.category === cat.key && i.status === "PENDING"
+              ).length;
+              const waitingCount = issues.filter(
+                (i) => i.category === cat.key && i.status === "WAITING_CLIENT"
               ).length;
               return (
                 <TabsTrigger key={cat.key} value={cat.key} className="gap-1.5">
                   {cat.label}
-                  {count > 0 && (
+                  {pendingCount > 0 && (
                     <Badge
                       variant="destructive"
                       className="h-4 w-4 p-0 flex items-center justify-center text-[10px] rounded-full"
                     >
-                      {count}
+                      {pendingCount}
+                    </Badge>
+                  )}
+                  {waitingCount > 0 && (
+                    <Badge
+                      className="h-4 w-4 p-0 flex items-center justify-center text-[10px] rounded-full bg-blue-500 hover:bg-blue-500 text-white border-0"
+                    >
+                      {waitingCount}
                     </Badge>
                   )}
                 </TabsTrigger>
@@ -111,6 +121,7 @@ export default function ClientPage({ clientId, clientName, grafanaUrl }: Props) 
               <SelectContent>
                 <SelectItem value="ALL">Todos</SelectItem>
                 <SelectItem value="PENDING">Pendentes</SelectItem>
+                <SelectItem value="WAITING_CLIENT">Aguardando cliente</SelectItem>
                 <SelectItem value="RESOLVED">Resolvidos</SelectItem>
               </SelectContent>
             </Select>

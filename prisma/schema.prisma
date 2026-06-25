@@ -25,6 +25,7 @@ enum Category {
 
 enum Status {
   PENDING
+  WAITING_CLIENT
   RESOLVED
 }
 

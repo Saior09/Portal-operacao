@@ -31,7 +31,7 @@ interface Props {
 export default function EditIssueDialog({ open, onClose, issue, onSuccess }: Props) {
   const [title, setTitle] = useState(issue.title);
   const [description, setDescription] = useState(issue.description ?? "");
-  const [status, setStatus] = useState(issue.status);
+  const [status, setStatus] = useState<"PENDING" | "WAITING_CLIENT" | "RESOLVED">(issue.status);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -44,7 +44,7 @@ export default function EditIssueDialog({ open, onClose, issue, onSuccess }: Pro
     const res = await fetch(`/api/issues/${issue.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, description: description.trim() || null, status }),
+      body: JSON.stringify({ title, description: description.trim() || null, status: status }),
     });
 
     setLoading(false);
@@ -97,12 +97,13 @@ export default function EditIssueDialog({ open, onClose, issue, onSuccess }: Pro
           </div>
           <div className="space-y-2">
             <Label>Status</Label>
-            <Select value={status} onValueChange={(v) => setStatus(v as "PENDING" | "RESOLVED")}>
+            <Select value={status} onValueChange={(v) => setStatus(v as "PENDING" | "WAITING_CLIENT" | "RESOLVED")}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="PENDING">Pendente</SelectItem>
+                <SelectItem value="WAITING_CLIENT">Aguardando cliente</SelectItem>
                 <SelectItem value="RESOLVED">Resolvido</SelectItem>
               </SelectContent>
             </Select>

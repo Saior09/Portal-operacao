@@ -4,7 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import Link from "next/link";
-import { CheckCircle2, Clock } from "lucide-react";
+import { CheckCircle2, Clock, User } from "lucide-react";
 
 interface FeedUpdate {
   id: string;
@@ -53,15 +53,15 @@ function timeAgo(iso: string) {
 }
 
 function FeedItem({ upd }: { upd: FeedUpdate }) {
-  const isResolved = upd.issue.status === "RESOLVED";
-
   return (
     <Card>
       <CardContent className="py-3 px-4">
         <div className="flex items-start gap-3">
           <div className="mt-0.5 shrink-0">
-            {isResolved
+            {upd.issue.status === "RESOLVED"
               ? <CheckCircle2 className="h-4 w-4 text-green-500" />
+              : upd.issue.status === "WAITING_CLIENT"
+              ? <User className="h-4 w-4 text-blue-500" />
               : <Clock className="h-4 w-4 text-amber-500" />}
           </div>
           <div className="flex-1 min-w-0">

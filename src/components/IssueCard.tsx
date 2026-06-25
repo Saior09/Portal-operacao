@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ChevronDown, ChevronUp, Plus, CheckCircle2, Clock } from "lucide-react";
+import { ChevronDown, ChevronUp, Plus, CheckCircle2, Clock, User } from "lucide-react";
 import AddUpdateDialog from "./AddUpdateDialog";
 import EditIssueDialog from "./EditIssueDialog";
 
@@ -20,7 +20,7 @@ export interface Issue {
   id: string;
   title: string;
   description?: string | null;
-  status: "PENDING" | "RESOLVED";
+  status: "PENDING" | "WAITING_CLIENT" | "RESOLVED";
   category: string;
   createdAt: string;
   updates: IssueUpdate[];
@@ -42,18 +42,42 @@ function formatDate(iso: string) {
   });
 }
 
-function timeOpen(iso: string): { text: string; cls: string } {
+function timeOpen(iso: string): { duration: string; cls: string } {
   const ms = Date.now() - new Date(iso).getTime();
   const hours = Math.floor(ms / 3600000);
   const days = Math.floor(ms / 86400000);
   const weeks = Math.floor(days / 7);
 
-  if (weeks >= 2)  return { text: `Aberto há ${weeks} sem.`, cls: "text-red-500" };
-  if (days >= 5)   return { text: `Aberto há ${days}d`,     cls: "text-orange-500" };
-  if (days >= 2)   return { text: `Aberto há ${days}d`,     cls: "text-amber-500" };
-  if (days >= 1)   return { text: `Aberto há ${days}d`,     cls: "text-muted-foreground" };
-  return           { text: `Aberto há ${hours}h`,           cls: "text-muted-foreground" };
+  if (weeks >= 2) return { duration: `${weeks} sem.`, cls: "text-red-500" };
+  if (days >= 5)  return { duration: `${days}d`,      cls: "text-orange-500" };
+  if (days >= 2)  return { duration: `${days}d`,      cls: "text-amber-500" };
+  if (days >= 1)  return { duration: `${days}d`,      cls: "text-muted-foreground" };
+  return          { duration: `${hours}h`,            cls: "text-muted-foreground" };
 }
+
+const STATUS_CONFIG = {
+  PENDING: {
+    border: "border-l-amber-500",
+    icon: <Clock className="h-4 w-4 text-amber-500 shrink-0" />,
+    badgeCls: "border-amber-500 text-amber-600",
+    label: "Pendente",
+    timePrefix: "Aberto",
+  },
+  WAITING_CLIENT: {
+    border: "border-l-blue-400",
+    icon: <User className="h-4 w-4 text-blue-500 shrink-0" />,
+    badgeCls: "border-blue-400 text-blue-600",
+    label: "Aguardando cliente",
+    timePrefix: "Aguardando",
+  },
+  RESOLVED: {
+    border: "border-l-green-500",
+    icon: <CheckCircle2 className="h-4 w-4 text-green-500 shrink-0" />,
+    badgeCls: "",
+    label: "Resolvido",
+    timePrefix: "",
+  },
+};
 
 function UpdateHistoryItem({ upd }: { upd: IssueUpdate }) {
   const [expanded, setExpanded] = useState(false);
@@ -77,9 +101,7 @@ function UpdateHistoryItem({ upd }: { upd: IssueUpdate }) {
             onClick={() => setExpanded(!expanded)}
             className="shrink-0 text-muted-foreground hover:text-foreground mt-0.5 p-0.5 rounded"
           >
-            {expanded
-              ? <ChevronUp className="h-3.5 w-3.5" />
-              : <ChevronDown className="h-3.5 w-3.5" />}
+            {expanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
           </button>
         )}
       </div>
@@ -96,6 +118,7 @@ export default function IssueCard({ issue, onRefresh }: Props) {
   const [showEdit, setShowEdit] = useState(false);
 
   const latestUpdate = issue.updates[0];
+  const cfg = STATUS_CONFIG[issue.status];
   const isResolved = issue.status === "RESOLVED";
 
   async function toggleHistory() {
@@ -113,12 +136,10 @@ export default function IssueCard({ issue, onRefresh }: Props) {
 
   return (
     <>
-      <Card className={`border-l-4 ${isResolved ? "border-l-green-500" : "border-l-amber-500"}`}>
+      <Card className={`border-l-4 ${cfg.border}`}>
         {/* Header */}
         <div className="flex items-center gap-2 px-4 pt-3 pb-1.5">
-          {isResolved
-            ? <CheckCircle2 className="h-4 w-4 text-green-500 shrink-0" />
-            : <Clock className="h-4 w-4 text-amber-500 shrink-0" />}
+          {cfg.icon}
 
           <button
             onClick={() => setShowEdit(true)}
@@ -129,18 +150,16 @@ export default function IssueCard({ issue, onRefresh }: Props) {
 
           <Badge
             variant={isResolved ? "secondary" : "outline"}
-            className={`shrink-0 text-xs ${!isResolved ? "border-amber-500 text-amber-600" : ""}`}
+            className={`shrink-0 text-xs ${cfg.badgeCls}`}
           >
-            {isResolved ? "Resolvido" : "Pendente"}
+            {cfg.label}
           </Badge>
 
           <button
             onClick={() => setCardExpanded(!cardExpanded)}
             className="shrink-0 text-muted-foreground hover:text-foreground p-0.5 rounded"
           >
-            {cardExpanded
-              ? <ChevronUp className="h-4 w-4" />
-              : <ChevronDown className="h-4 w-4" />}
+            {cardExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </button>
         </div>
 
@@ -207,7 +226,7 @@ export default function IssueCard({ issue, onRefresh }: Props) {
             </span>
           ) : (
             <span className={`text-xs font-medium ${timeOpen(issue.createdAt).cls}`}>
-              {timeOpen(issue.createdAt).text}
+              {cfg.timePrefix} há {timeOpen(issue.createdAt).duration}
             </span>
           )}
         </div>

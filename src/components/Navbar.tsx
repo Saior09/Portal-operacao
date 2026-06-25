@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { signOut } from "next-auth/react";
+import { useTheme } from "next-themes";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
+import { Moon, Sun } from "lucide-react";
 import ChangePasswordDialog from "@/components/ChangePasswordDialog";
 
 const ROLE_LABELS: Record<string, string> = {
@@ -30,6 +32,9 @@ interface Props {
 
 export default function Navbar({ user }: Props) {
   const [showChangePassword, setShowChangePassword] = useState(false);
+  const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   const initials = user.name
     ? user.name.split(" ").map((n) => n[0]).slice(0, 2).join("").toUpperCase()
@@ -45,9 +50,9 @@ export default function Navbar({ user }: Props) {
             </Link>
             <Link
               href="/atividade"
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors hidden sm:block"
+              className="text-sm font-semibold hover:text-primary transition-colors hidden sm:block"
             >
-              Atividade
+              Atividades recentes
             </Link>
           </nav>
 
@@ -72,6 +77,15 @@ export default function Navbar({ user }: Props) {
               {user.role === "MANAGER" && (
                 <DropdownMenuItem asChild>
                   <Link href="/admin">Administração</Link>
+                </DropdownMenuItem>
+              )}
+              {mounted && (
+                <DropdownMenuItem
+                  onSelect={() => setTheme(theme === "dark" ? "light" : "dark")}
+                >
+                  {theme === "dark"
+                    ? <><Sun className="h-4 w-4 mr-2" />Modo claro</>
+                    : <><Moon className="h-4 w-4 mr-2" />Modo noturno</>}
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem onSelect={() => setShowChangePassword(true)}>

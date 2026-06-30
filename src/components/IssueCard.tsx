@@ -370,6 +370,15 @@ export default function IssueCard({ issue, onRefresh }: Props) {
                   Aguardando há {timeOpen(issue.waitingSince).duration}
                 </span>
               )}
+              {(() => {
+                const lastActivity = issue.updates[0]?.createdAt ?? issue.createdAt;
+                const { duration, cls } = timeOpen(lastActivity);
+                return (
+                  <span className={`text-xs ${cls} opacity-75`}>
+                    Sem movimentação há {duration}
+                  </span>
+                );
+              })()}
             </div>
           )}
         </div>

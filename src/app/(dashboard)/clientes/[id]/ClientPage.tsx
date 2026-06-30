@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Plus, ExternalLink, Search } from "lucide-react";
+import { Plus, ExternalLink, Search, Link2 } from "lucide-react";
 import IssueCard, { Issue } from "@/components/IssueCard";
 import AddIssueDialog from "@/components/AddIssueDialog";
 
@@ -40,13 +40,15 @@ const VALID_CATEGORIES = CATEGORIES.map((c) => c.key) as string[];
 export default function ClientPage({ clientId, clientName, grafanaUrl }: Props) {
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<CategoryKey>("INFRASTRUCTURE");
+  const [linkedFilter, setLinkedFilter] = useState(false);
 
   useEffect(() => {
     const cat = searchParams.get("category");
-    if (cat && VALID_CATEGORIES.includes(cat)) {
-      setActiveTab(cat as CategoryKey);
-    }
+    const linked = searchParams.get("linked");
+    if (cat && VALID_CATEGORIES.includes(cat)) setActiveTab(cat as CategoryKey);
+    if (linked === "true") setLinkedFilter(true);
   }, [searchParams]);
+
   const [issues, setIssues] = useState<Issue[]>([]);
   const [loading, setLoading] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
@@ -78,22 +80,15 @@ export default function ClientPage({ clientId, clientName, grafanaUrl }: Props) 
     setLoading(false);
   }, [clientId, activeTab, statusFilter, order]);
 
-  useEffect(() => {
-    fetchCategoryCounts();
-  }, [fetchCategoryCounts]);
-
-  useEffect(() => {
-    fetchIssues();
-  }, [fetchIssues]);
+  useEffect(() => { fetchCategoryCounts(); }, [fetchCategoryCounts]);
+  useEffect(() => { fetchIssues(); }, [fetchIssues]);
 
   const q = searchQuery.trim().toLowerCase();
-  const filteredIssues = q
-    ? issues.filter(
-        (i) =>
-          i.title.toLowerCase().includes(q) ||
-          (i.description ?? "").toLowerCase().includes(q)
-      )
-    : issues;
+  const filteredIssues = issues
+    .filter((i) => !linkedFilter || (i.linkedIssue || i.linkedBy))
+    .filter((i) =>
+      !q || i.title.toLowerCase().includes(q) || (i.description ?? "").toLowerCase().includes(q)
+    );
 
   return (
     <div className="space-y-6">
@@ -130,9 +125,7 @@ export default function ClientPage({ clientId, clientName, grafanaUrl }: Props) 
                     </Badge>
                   )}
                   {waitingCount > 0 && (
-                    <Badge
-                      className="h-4 w-4 p-0 flex items-center justify-center text-[10px] rounded-full bg-blue-500 hover:bg-blue-500 text-white border-0"
-                    >
+                    <Badge className="h-4 w-4 p-0 flex items-center justify-center text-[10px] rounded-full bg-blue-500 hover:bg-blue-500 text-white border-0">
                       {waitingCount}
                     </Badge>
                   )}
@@ -141,7 +134,17 @@ export default function ClientPage({ clientId, clientName, grafanaUrl }: Props) 
             })}
           </TabsList>
 
-          <div className="flex gap-2 flex-wrap">
+          <div className="flex gap-2 flex-wrap items-center">
+            <Button
+              variant={linkedFilter ? "default" : "outline"}
+              size="sm"
+              className="h-8 text-xs"
+              onClick={() => setLinkedFilter((v) => !v)}
+            >
+              <Link2 className="h-3.5 w-3.5 mr-1.5" />
+              Vinculados
+            </Button>
+
             <Select value={statusFilter} onValueChange={setStatusFilter}>
               <SelectTrigger className="h-8 w-36 text-xs">
                 <SelectValue />
@@ -178,11 +181,7 @@ export default function ClientPage({ clientId, clientName, grafanaUrl }: Props) 
                   className="pl-8 h-8 text-xs"
                 />
               </div>
-              <Button
-                size="sm"
-                onClick={() => setShowAddIssue(true)}
-                className="h-8 shrink-0"
-              >
+              <Button size="sm" onClick={() => setShowAddIssue(true)} className="h-8 shrink-0">
                 <Plus className="h-4 w-4 mr-1" />
                 Novo item
               </Button>
@@ -193,17 +192,25 @@ export default function ClientPage({ clientId, clientName, grafanaUrl }: Props) 
                 ? "Carregando..."
                 : q
                 ? `${filteredIssues.length} resultado(s) para "${searchQuery}"`
-                : `${issues.length} item(s)`}
+                : `${filteredIssues.length} item(s)${linkedFilter ? " vinculados" : ""}`}
             </p>
 
             {!loading && filteredIssues.length === 0 && (
               <div className="text-center py-12 text-muted-foreground text-sm border rounded-lg">
-                {q ? "Nenhum resultado encontrado para esta busca." : "Nenhum item encontrado para este filtro."}
+                {linkedFilter
+                  ? "Nenhum item vinculado nesta categoria."
+                  : q
+                  ? "Nenhum resultado encontrado para esta busca."
+                  : "Nenhum item encontrado para este filtro."}
               </div>
             )}
 
             {filteredIssues.map((issue) => (
-              <IssueCard key={issue.id} issue={issue} onRefresh={() => { fetchIssues(); fetchCategoryCounts(); }} />
+              <IssueCard
+                key={issue.id}
+                issue={issue}
+                onRefresh={() => { fetchIssues(); fetchCategoryCounts(); }}
+              />
             ))}
           </TabsContent>
         ))}

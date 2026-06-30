@@ -316,7 +316,7 @@ export default function IssueCard({ issue, onRefresh }: Props) {
               {CATEGORY_LABELS[linked.category]}:
             </span>
             <Link
-              href={`/clientes/${issue.clientId}?category=${linked.category}`}
+              href={`/clientes/${issue.clientId}?category=${linked.category}&linked=true`}
               className="text-xs font-medium truncate flex-1 hover:underline"
             >
               {linked.title}

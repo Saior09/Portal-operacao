@@ -36,6 +36,8 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
         include: { author: { select: { name: true } } },
       },
       _count: { select: { updates: true } },
+      linkedIssue: { select: { id: true, title: true, category: true, status: true } },
+      linkedBy: { select: { id: true, title: true, category: true, status: true } },
     },
     orderBy: { createdAt: order },
   });

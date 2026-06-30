@@ -65,18 +65,21 @@ model UserClient {
 }
 
 model Issue {
-  id          String   @id @default(cuid())
-  clientId    String
-  category    Category
-  title        String
-  description  String?
-  status       Status    @default(PENDING)
-  waitingSince DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id            String    @id @default(cuid())
+  clientId      String
+  category      Category
+  title         String
+  description   String?
+  status        Status    @default(PENDING)
+  waitingSince  DateTime?
+  linkedIssueId String?   @unique
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
-  client  Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
-  updates IssueUpdate[]
+  client      Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  updates     IssueUpdate[]
+  linkedIssue Issue?        @relation("IssueLink", fields: [linkedIssueId], references: [id], onDelete: SetNull)
+  linkedBy    Issue?        @relation("IssueLink")
 }
 
 model IssueUpdate {

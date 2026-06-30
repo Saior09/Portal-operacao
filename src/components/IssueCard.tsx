@@ -6,9 +6,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { ChevronDown, ChevronUp, Plus, CheckCircle2, Clock, User, Pencil, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronUp, Plus, CheckCircle2, Clock, User, Pencil, Trash2, Link2, X } from "lucide-react";
 import AddUpdateDialog from "./AddUpdateDialog";
 import EditIssueDialog from "./EditIssueDialog";
+import LinkIssueDialog from "./LinkIssueDialog";
 
 export interface IssueUpdate {
   id: string;
@@ -18,8 +19,16 @@ export interface IssueUpdate {
   author: { name: string };
 }
 
+interface LinkedIssuePreview {
+  id: string;
+  title: string;
+  category: string;
+  status: string;
+}
+
 export interface Issue {
   id: string;
+  clientId: string;
   title: string;
   description?: string | null;
   status: "PENDING" | "WAITING_CLIENT" | "RESOLVED";
@@ -28,7 +37,17 @@ export interface Issue {
   createdAt: string;
   updates: IssueUpdate[];
   _count: { updates: number };
+  linkedIssue?: LinkedIssuePreview | null;
+  linkedBy?: LinkedIssuePreview | null;
 }
+
+const CATEGORY_LABELS: Record<string, string> = {
+  INFRASTRUCTURE: "Infraestrutura",
+  N2: "Chamados N2",
+  MONITORING: "Monitoramento",
+  RTC: "RTC",
+  SOB_DEMANDA: "Sob Demanda",
+};
 
 interface Props {
   issue: Issue;
@@ -202,11 +221,18 @@ export default function IssueCard({ issue, onRefresh }: Props) {
   const [deletedCount, setDeletedCount] = useState(0);
   const [showAddUpdate, setShowAddUpdate] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
+  const [showLink, setShowLink] = useState(false);
 
   const latestUpdate = issue.updates[0];
   const cfg = STATUS_CONFIG[issue.status];
   const isResolved = issue.status === "RESOLVED";
   const updateCount = issue._count.updates - deletedCount;
+  const linked = issue.linkedIssue ?? issue.linkedBy ?? null;
+
+  async function handleUnlink() {
+    await fetch(`/api/issues/${issue.id}/link`, { method: "DELETE" });
+    onRefresh();
+  }
 
   async function toggleHistory() {
     if (!allUpdates) {
@@ -232,7 +258,7 @@ export default function IssueCard({ issue, onRefresh }: Props) {
 
   return (
     <>
-      <Card className={`border-l-4 ${cfg.border}`}>
+      <Card className={`group/card border-l-4 ${cfg.border}`}>
         {/* Header */}
         <div className="flex items-center gap-2 px-4 pt-3 pb-1.5">
           {cfg.icon}
@@ -281,6 +307,24 @@ export default function IssueCard({ issue, onRefresh }: Props) {
           </div>
         )}
 
+        {/* Vínculo */}
+        {linked && (
+          <div className="mx-4 mb-2 flex items-center gap-2 bg-muted/50 rounded px-2.5 py-1.5">
+            <Link2 className="h-3 w-3 text-muted-foreground shrink-0" />
+            <span className="text-xs text-muted-foreground shrink-0">
+              {CATEGORY_LABELS[linked.category]}:
+            </span>
+            <span className="text-xs font-medium truncate flex-1">{linked.title}</span>
+            <button
+              onClick={handleUnlink}
+              className="text-muted-foreground hover:text-destructive shrink-0 transition-colors"
+              title="Desvincular"
+            >
+              <X className="h-3 w-3" />
+            </button>
+          </div>
+        )}
+
         {/* Footer */}
         <div className="flex items-center justify-between px-4 pb-3 pt-1">
           <div className="flex gap-1">
@@ -288,6 +332,17 @@ export default function IssueCard({ issue, onRefresh }: Props) {
               <Plus className="h-3 w-3 mr-1" />
               Atualização
             </Button>
+            {!linked && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 text-xs px-2 opacity-0 group-hover/card:opacity-100 transition-opacity"
+                onClick={() => setShowLink(true)}
+              >
+                <Link2 className="h-3 w-3 mr-1" />
+                Vincular
+              </Button>
+            )}
             {updateCount > 0 && (
               <Button variant="ghost" size="sm" className="h-7 text-xs px-2" onClick={toggleHistory} disabled={loadingUpdates}>
                 {loadingUpdates ? "Carregando..." : historyExpanded
@@ -348,6 +403,17 @@ export default function IssueCard({ issue, onRefresh }: Props) {
         issue={issue}
         onSuccess={() => {
           setShowEdit(false);
+          onRefresh();
+        }}
+      />
+
+      <LinkIssueDialog
+        open={showLink}
+        onClose={() => setShowLink(false)}
+        issueId={issue.id}
+        clientId={issue.clientId}
+        onSuccess={() => {
+          setShowLink(false);
           onRefresh();
         }}
       />

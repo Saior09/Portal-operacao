@@ -21,6 +21,7 @@ const CATEGORIES = [
   { key: "N2", label: "Chamados N2" },
   { key: "MONITORING", label: "Monitoramento" },
   { key: "RTC", label: "RTC" },
+  { key: "SOB_DEMANDA", label: "Sob Demanda" },
 ] as const;
 
 type CategoryKey = (typeof CATEGORIES)[number]["key"];

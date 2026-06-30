@@ -21,6 +21,7 @@ enum Category {
   N2
   MONITORING
   RTC
+  SOB_DEMANDA
 }
 
 enum Status {

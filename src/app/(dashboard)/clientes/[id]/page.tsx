@@ -1,6 +1,7 @@
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { notFound, redirect } from "next/navigation";
+import { Suspense } from "react";
 import ClientPage from "./ClientPage";
 
 interface Props {
@@ -24,10 +25,12 @@ export default async function ClienteDetailPage({ params }: Props) {
   if (!client) notFound();
 
   return (
-    <ClientPage
-      clientId={client.id}
-      clientName={client.name}
-      grafanaUrl={client.grafanaUrl}
-    />
+    <Suspense>
+      <ClientPage
+        clientId={client.id}
+        clientName={client.name}
+        grafanaUrl={client.grafanaUrl}
+      />
+    </Suspense>
   );
 }

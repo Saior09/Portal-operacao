@@ -39,12 +39,14 @@ const VALID_CATEGORIES = CATEGORIES.map((c) => c.key) as string[];
 
 export default function ClientPage({ clientId, clientName, grafanaUrl }: Props) {
   const searchParams = useSearchParams();
-  const initialCategory = searchParams.get("category");
-  const [activeTab, setActiveTab] = useState<CategoryKey>(
-    initialCategory && VALID_CATEGORIES.includes(initialCategory)
-      ? (initialCategory as CategoryKey)
-      : "INFRASTRUCTURE"
-  );
+  const [activeTab, setActiveTab] = useState<CategoryKey>("INFRASTRUCTURE");
+
+  useEffect(() => {
+    const cat = searchParams.get("category");
+    if (cat && VALID_CATEGORIES.includes(cat)) {
+      setActiveTab(cat as CategoryKey);
+    }
+  }, [searchParams]);
   const [issues, setIssues] = useState<Issue[]>([]);
   const [loading, setLoading] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>("ALL");

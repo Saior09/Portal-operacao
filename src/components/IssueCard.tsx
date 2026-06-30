@@ -342,7 +342,7 @@ export default function IssueCard({ issue, onRefresh }: Props) {
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-7 text-xs px-2 text-muted-foreground"
+                className="h-7 text-xs px-2"
                 onClick={() => setShowLink(true)}
               >
                 <Link2 className="h-3 w-3 mr-1" />

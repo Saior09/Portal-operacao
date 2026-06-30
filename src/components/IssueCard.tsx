@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ChevronDown, ChevronUp, Plus, CheckCircle2, Clock, User, Pencil, Trash2, Link2, X } from "lucide-react";
+import Link from "next/link";
 import AddUpdateDialog from "./AddUpdateDialog";
 import EditIssueDialog from "./EditIssueDialog";
 import LinkIssueDialog from "./LinkIssueDialog";
@@ -314,7 +315,12 @@ export default function IssueCard({ issue, onRefresh }: Props) {
             <span className="text-xs text-muted-foreground shrink-0">
               {CATEGORY_LABELS[linked.category]}:
             </span>
-            <span className="text-xs font-medium truncate flex-1">{linked.title}</span>
+            <Link
+              href={`/clientes/${issue.clientId}?category=${linked.category}`}
+              className="text-xs font-medium truncate flex-1 hover:underline"
+            >
+              {linked.title}
+            </Link>
             <button
               onClick={handleUnlink}
               className="text-muted-foreground hover:text-destructive shrink-0 transition-colors"
@@ -336,7 +342,7 @@ export default function IssueCard({ issue, onRefresh }: Props) {
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-7 text-xs px-2 opacity-0 group-hover/card:opacity-100 transition-opacity"
+                className="h-7 text-xs px-2 text-muted-foreground"
                 onClick={() => setShowLink(true)}
               >
                 <Link2 className="h-3 w-3 mr-1" />

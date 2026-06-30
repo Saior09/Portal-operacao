@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -34,8 +35,16 @@ interface Props {
 
 type CategoryCounts = Record<string, { pending: number; waiting: number }>;
 
+const VALID_CATEGORIES = CATEGORIES.map((c) => c.key) as string[];
+
 export default function ClientPage({ clientId, clientName, grafanaUrl }: Props) {
-  const [activeTab, setActiveTab] = useState<CategoryKey>("INFRASTRUCTURE");
+  const searchParams = useSearchParams();
+  const initialCategory = searchParams.get("category");
+  const [activeTab, setActiveTab] = useState<CategoryKey>(
+    initialCategory && VALID_CATEGORIES.includes(initialCategory)
+      ? (initialCategory as CategoryKey)
+      : "INFRASTRUCTURE"
+  );
   const [issues, setIssues] = useState<Issue[]>([]);
   const [loading, setLoading] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>("ALL");

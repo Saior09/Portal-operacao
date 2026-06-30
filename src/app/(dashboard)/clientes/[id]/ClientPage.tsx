@@ -32,6 +32,8 @@ interface Props {
   grafanaUrl?: string | null;
 }
 
+type CategoryCounts = Record<string, { pending: number; waiting: number }>;
+
 export default function ClientPage({ clientId, clientName, grafanaUrl }: Props) {
   const [activeTab, setActiveTab] = useState<CategoryKey>("INFRASTRUCTURE");
   const [issues, setIssues] = useState<Issue[]>([]);
@@ -40,6 +42,20 @@ export default function ClientPage({ clientId, clientName, grafanaUrl }: Props) 
   const [order, setOrder] = useState<string>("desc");
   const [searchQuery, setSearchQuery] = useState("");
   const [showAddIssue, setShowAddIssue] = useState(false);
+  const [categoryCounts, setCategoryCounts] = useState<CategoryCounts>({});
+
+  const fetchCategoryCounts = useCallback(async () => {
+    const res = await fetch(`/api/clients/${clientId}/issues`);
+    if (!res.ok) return;
+    const data: Issue[] = await res.json();
+    const counts: CategoryCounts = {};
+    for (const issue of data) {
+      if (!counts[issue.category]) counts[issue.category] = { pending: 0, waiting: 0 };
+      if (issue.status === "PENDING") counts[issue.category].pending++;
+      if (issue.status === "WAITING_CLIENT") counts[issue.category].waiting++;
+    }
+    setCategoryCounts(counts);
+  }, [clientId]);
 
   const fetchIssues = useCallback(async () => {
     setLoading(true);
@@ -50,6 +66,10 @@ export default function ClientPage({ clientId, clientName, grafanaUrl }: Props) 
     setIssues(data);
     setLoading(false);
   }, [clientId, activeTab, statusFilter, order]);
+
+  useEffect(() => {
+    fetchCategoryCounts();
+  }, [fetchCategoryCounts]);
 
   useEffect(() => {
     fetchIssues();
@@ -85,12 +105,8 @@ export default function ClientPage({ clientId, clientName, grafanaUrl }: Props) 
         <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
           <TabsList className="h-auto flex-wrap">
             {CATEGORIES.map((cat) => {
-              const pendingCount = issues.filter(
-                (i) => i.category === cat.key && i.status === "PENDING"
-              ).length;
-              const waitingCount = issues.filter(
-                (i) => i.category === cat.key && i.status === "WAITING_CLIENT"
-              ).length;
+              const pendingCount = categoryCounts[cat.key]?.pending ?? 0;
+              const waitingCount = categoryCounts[cat.key]?.waiting ?? 0;
               return (
                 <TabsTrigger key={cat.key} value={cat.key} className="gap-1.5">
                   {cat.label}
@@ -176,7 +192,7 @@ export default function ClientPage({ clientId, clientName, grafanaUrl }: Props) 
             )}
 
             {filteredIssues.map((issue) => (
-              <IssueCard key={issue.id} issue={issue} onRefresh={fetchIssues} />
+              <IssueCard key={issue.id} issue={issue} onRefresh={() => { fetchIssues(); fetchCategoryCounts(); }} />
             ))}
           </TabsContent>
         ))}
@@ -190,6 +206,7 @@ export default function ClientPage({ clientId, clientName, grafanaUrl }: Props) 
         onSuccess={() => {
           setShowAddIssue(false);
           fetchIssues();
+          fetchCategoryCounts();
         }}
       />
     </div>

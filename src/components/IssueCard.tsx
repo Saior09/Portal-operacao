@@ -110,7 +110,6 @@ function UpdateHistoryItem({ upd, onEdited, onDeleted }: UpdateHistoryItemProps)
   }
 
   async function handleDelete() {
-    if (!confirmDelete) { setConfirmDelete(true); return; }
     await fetch(`/api/updates/${upd.id}`, { method: "DELETE" });
     onDeleted(upd.id);
   }
@@ -173,13 +172,24 @@ function UpdateHistoryItem({ upd, onEdited, onDeleted }: UpdateHistoryItemProps)
             <Pencil className="h-3.5 w-3.5" />
           </button>
           <button
-            onClick={handleDelete}
-            className={`p-0.5 rounded transition-opacity ${confirmDelete ? "text-destructive opacity-100" : "text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100"}`}
+            onClick={() => setConfirmDelete(true)}
+            className="text-muted-foreground hover:text-destructive p-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>
+      {confirmDelete && (
+        <div className="flex items-center gap-3 mt-1.5">
+          <span className="text-xs text-destructive font-medium">Excluir esta atualização?</span>
+          <button onClick={handleDelete} className="text-xs text-destructive font-semibold hover:underline">
+            Confirmar
+          </button>
+          <button onClick={() => setConfirmDelete(false)} className="text-xs text-muted-foreground hover:underline">
+            Cancelar
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -5,8 +5,9 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import Link from "next/link";
 import { CheckCircle2, Clock, User } from "lucide-react";
+import { CATEGORIES } from "@/lib/categories";
 
-interface FeedUpdate {
+export interface FeedUpdate {
   id: string;
   title: string;
   description?: string | null;
@@ -21,20 +22,8 @@ interface FeedUpdate {
 }
 
 interface Props {
-  feeds: {
-    INFRASTRUCTURE: FeedUpdate[];
-    N2: FeedUpdate[];
-    MONITORING: FeedUpdate[];
-    RTC: FeedUpdate[];
-  };
+  feeds: Record<string, FeedUpdate[]>;
 }
-
-const CATEGORIES = [
-  { key: "INFRASTRUCTURE" as const, label: "Infraestrutura" },
-  { key: "N2" as const, label: "Chamados N2" },
-  { key: "MONITORING" as const, label: "Monitoramento" },
-  { key: "RTC" as const, label: "RTC" },
-];
 
 function timeAgo(iso: string) {
   const ms = Date.now() - new Date(iso).getTime();
@@ -106,7 +95,7 @@ export default function ActivityFeed({ feeds }: Props) {
       <Tabs defaultValue="INFRASTRUCTURE">
         <TabsList className="h-auto flex-wrap">
           {CATEGORIES.map((cat) => {
-            const count = feeds[cat.key].length;
+            const count = feeds[cat.key]?.length ?? 0;
             return (
               <TabsTrigger key={cat.key} value={cat.key} className="gap-1.5">
                 {cat.label}
@@ -125,12 +114,12 @@ export default function ActivityFeed({ feeds }: Props) {
 
         {CATEGORIES.map((cat) => (
           <TabsContent key={cat.key} value={cat.key} className="mt-4 space-y-3">
-            {feeds[cat.key].length === 0 ? (
+            {(feeds[cat.key] ?? []).length === 0 ? (
               <div className="text-center py-12 text-muted-foreground text-sm border rounded-lg">
                 Nenhuma atualização registrada ainda.
               </div>
             ) : (
-              feeds[cat.key].map((upd) => (
+              (feeds[cat.key] ?? []).map((upd) => (
                 <FeedItem key={upd.id} upd={upd} />
               ))
             )}

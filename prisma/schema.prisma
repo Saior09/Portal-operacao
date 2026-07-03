@@ -22,6 +22,7 @@ enum Category {
   MONITORING
   RTC
   SOB_DEMANDA
+  VERSION_UPDATE
 }
 
 enum Status {
@@ -50,8 +51,20 @@ model Client {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  users  UserClient[]
-  issues Issue[]
+  users        UserClient[]
+  issues       Issue[]
+  environments Environment[]
+}
+
+model Environment {
+  id        String   @id @default(cuid())
+  clientId  String
+  name      String
+  version   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  client Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
 }
 
 model UserClient {

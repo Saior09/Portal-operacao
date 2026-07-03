@@ -20,22 +20,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Search } from "lucide-react";
-
-const CATEGORIES = [
-  { key: "INFRASTRUCTURE", label: "Infraestrutura" },
-  { key: "N2", label: "Chamados N2" },
-  { key: "MONITORING", label: "Monitoramento" },
-  { key: "RTC", label: "RTC" },
-  { key: "SOB_DEMANDA", label: "Sob Demanda" },
-] as const;
-
-const CATEGORY_LABELS: Record<string, string> = {
-  INFRASTRUCTURE: "Infraestrutura",
-  N2: "Chamados N2",
-  MONITORING: "Monitoramento",
-  RTC: "RTC",
-  SOB_DEMANDA: "Sob Demanda",
-};
+import { CATEGORIES, CATEGORY_LABELS } from "@/lib/categories";
 
 interface IssueOption {
   id: string;

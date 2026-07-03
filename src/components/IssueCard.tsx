@@ -11,6 +11,7 @@ import Link from "next/link";
 import AddUpdateDialog from "./AddUpdateDialog";
 import EditIssueDialog from "./EditIssueDialog";
 import LinkIssueDialog from "./LinkIssueDialog";
+import { CATEGORY_LABELS } from "@/lib/categories";
 
 export interface IssueUpdate {
   id: string;
@@ -41,14 +42,6 @@ export interface Issue {
   linkedIssue?: LinkedIssuePreview | null;
   linkedBy?: LinkedIssuePreview | null;
 }
-
-const CATEGORY_LABELS: Record<string, string> = {
-  INFRASTRUCTURE: "Infraestrutura",
-  N2: "Chamados N2",
-  MONITORING: "Monitoramento",
-  RTC: "RTC",
-  SOB_DEMANDA: "Sob Demanda",
-};
 
 interface Props {
   issue: Issue;

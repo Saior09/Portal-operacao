@@ -13,19 +13,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Plus, ExternalLink, Search, Link2 } from "lucide-react";
+import { Plus, ExternalLink, Search, Link2, Server, Settings2 } from "lucide-react";
 import IssueCard, { Issue } from "@/components/IssueCard";
 import AddIssueDialog from "@/components/AddIssueDialog";
-
-const CATEGORIES = [
-  { key: "INFRASTRUCTURE", label: "Infraestrutura" },
-  { key: "N2", label: "Chamados N2" },
-  { key: "MONITORING", label: "Monitoramento" },
-  { key: "RTC", label: "RTC" },
-  { key: "SOB_DEMANDA", label: "Sob Demanda" },
-] as const;
-
-type CategoryKey = (typeof CATEGORIES)[number]["key"];
+import EnvironmentsDialog, { Environment } from "@/components/EnvironmentsDialog";
+import { CATEGORIES, CATEGORY_KEYS, type CategoryKey } from "@/lib/categories";
 
 interface Props {
   clientId: string;
@@ -35,8 +27,6 @@ interface Props {
 
 type CategoryCounts = Record<string, { pending: number; waiting: number }>;
 
-const VALID_CATEGORIES = CATEGORIES.map((c) => c.key) as string[];
-
 export default function ClientPage({ clientId, clientName, grafanaUrl }: Props) {
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<CategoryKey>("INFRASTRUCTURE");
@@ -45,7 +35,7 @@ export default function ClientPage({ clientId, clientName, grafanaUrl }: Props) 
   useEffect(() => {
     const cat = searchParams.get("category");
     const linked = searchParams.get("linked");
-    if (cat && VALID_CATEGORIES.includes(cat)) setActiveTab(cat as CategoryKey);
+    if (cat && CATEGORY_KEYS.includes(cat)) setActiveTab(cat as CategoryKey);
     if (linked === "true") setLinkedFilter(true);
   }, [searchParams]);
 
@@ -56,6 +46,15 @@ export default function ClientPage({ clientId, clientName, grafanaUrl }: Props) 
   const [searchQuery, setSearchQuery] = useState("");
   const [showAddIssue, setShowAddIssue] = useState(false);
   const [categoryCounts, setCategoryCounts] = useState<CategoryCounts>({});
+  const [environments, setEnvironments] = useState<Environment[]>([]);
+  const [showEnvironments, setShowEnvironments] = useState(false);
+
+  const fetchEnvironments = useCallback(async () => {
+    const res = await fetch(`/api/clients/${clientId}/environments`);
+    if (res.ok) setEnvironments(await res.json());
+  }, [clientId]);
+
+  useEffect(() => { fetchEnvironments(); }, [fetchEnvironments]);
 
   const fetchCategoryCounts = useCallback(async () => {
     const res = await fetch(`/api/clients/${clientId}/issues`);
@@ -105,6 +104,27 @@ export default function ClientPage({ clientId, clientName, grafanaUrl }: Props) 
             </a>
           </Button>
         )}
+      </div>
+
+      <div className="flex items-center gap-2 flex-wrap">
+        <Server className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+        {environments.length === 0 ? (
+          <span className="text-xs text-muted-foreground">Nenhum ambiente cadastrado</span>
+        ) : (
+          environments.map((env) => (
+            <Badge key={env.id} variant="outline" className="text-xs font-normal gap-1.5">
+              <span className="font-medium">{env.name}</span>
+              {env.version && <span className="text-muted-foreground">{env.version}</span>}
+            </Badge>
+          ))
+        )}
+        <button
+          onClick={() => setShowEnvironments(true)}
+          className="text-muted-foreground hover:text-foreground transition-colors"
+          title="Gerenciar ambientes"
+        >
+          <Settings2 className="h-3.5 w-3.5" />
+        </button>
       </div>
 
       <Tabs value={activeTab} onValueChange={(v) => { setActiveTab(v as CategoryKey); setSearchQuery(""); }}>
@@ -226,6 +246,14 @@ export default function ClientPage({ clientId, clientName, grafanaUrl }: Props) 
           fetchIssues();
           fetchCategoryCounts();
         }}
+      />
+
+      <EnvironmentsDialog
+        open={showEnvironments}
+        onClose={() => setShowEnvironments(false)}
+        clientId={clientId}
+        environments={environments}
+        onChanged={fetchEnvironments}
       />
     </div>
   );

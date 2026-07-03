@@ -14,6 +14,10 @@ async function getClients(userId: string, role: string) {
       where: { status: { in: OPEN_STATUSES } },
       select: { status: true },
     },
+    environments: {
+      orderBy: { createdAt: "asc" as const },
+      select: { id: true, name: true, version: true },
+    },
   };
 
   if (["MANAGER", "N2", "N3", "RELACIONAMENTO"].includes(role)) {
@@ -80,7 +84,17 @@ export default async function DashboardPage() {
                       </div>
                     </div>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="space-y-2">
+                    {client.environments.length > 0 && (
+                      <div className="flex gap-1.5 flex-wrap">
+                        {client.environments.map((env) => (
+                          <Badge key={env.id} variant="outline" className="text-[10px] font-normal gap-1 h-5">
+                            <span className="font-medium">{env.name}</span>
+                            {env.version && <span className="text-muted-foreground">{env.version}</span>}
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
                     {client.grafanaUrl && (
                       <div className="flex items-center gap-1 text-xs text-muted-foreground">
                         <ExternalLink className="h-3 w-3" />

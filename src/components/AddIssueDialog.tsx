@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { CATEGORY_LABELS } from "@/lib/categories";
 
 interface Props {
   open: boolean;
@@ -20,13 +21,6 @@ interface Props {
   category: string;
   onSuccess: () => void;
 }
-
-const CATEGORY_LABELS: Record<string, string> = {
-  INFRASTRUCTURE: "Infraestrutura",
-  N2: "Chamado N2",
-  MONITORING: "Monitoramento",
-  RTC: "RTC",
-};
 
 export default function AddIssueDialog({ open, onClose, clientId, category, onSuccess }: Props) {
   const [title, setTitle] = useState("");

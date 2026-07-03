@@ -16,6 +16,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Moon, Sun } from "lucide-react";
 import ChangePasswordDialog from "@/components/ChangePasswordDialog";
+import NotificationsBell from "@/components/NotificationsBell";
 
 const ROLE_LABELS: Record<string, string> = {
   MANAGER: "Gestor",
@@ -56,7 +57,9 @@ export default function Navbar({ user }: Props) {
             </Link>
           </nav>
 
-          <DropdownMenu>
+          <div className="flex items-center gap-1">
+            <NotificationsBell />
+            <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="flex items-center gap-2 h-auto py-1.5">
                 <Avatar className="h-7 w-7">
@@ -99,7 +102,8 @@ export default function Navbar({ user }: Props) {
                 Sair
               </DropdownMenuItem>
             </DropdownMenuContent>
-          </DropdownMenu>
+            </DropdownMenu>
+          </div>
         </div>
       </header>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -29,8 +29,11 @@ type CategoryCounts = Record<string, { pending: number; waiting: number }>;
 
 export default function ClientPage({ clientId, clientName, grafanaUrl }: Props) {
   const searchParams = useSearchParams();
-  const [activeTab, setActiveTab] = useState<CategoryKey>("INFRASTRUCTURE");
-  const [linkedFilter, setLinkedFilter] = useState(false);
+  const [activeTab, setActiveTab] = useState<CategoryKey>(() => {
+    const cat = searchParams.get("category");
+    return cat && CATEGORY_KEYS.includes(cat) ? (cat as CategoryKey) : "INFRASTRUCTURE";
+  });
+  const [linkedFilter, setLinkedFilter] = useState(searchParams.get("linked") === "true");
 
   useEffect(() => {
     const cat = searchParams.get("category");
@@ -69,12 +72,17 @@ export default function ClientPage({ clientId, clientName, grafanaUrl }: Props) 
     setCategoryCounts(counts);
   }, [clientId]);
 
+  const fetchIdRef = useRef(0);
+
   const fetchIssues = useCallback(async () => {
+    const fetchId = ++fetchIdRef.current;
     setLoading(true);
     const params = new URLSearchParams({ category: activeTab, order });
     if (statusFilter !== "ALL") params.set("status", statusFilter);
     const res = await fetch(`/api/clients/${clientId}/issues?${params}`);
     const data = await res.json();
+    // Descarta respostas de fetches antigos que chegaram fora de ordem
+    if (fetchId !== fetchIdRef.current) return;
     setIssues(data);
     setLoading(false);
   }, [clientId, activeTab, statusFilter, order]);

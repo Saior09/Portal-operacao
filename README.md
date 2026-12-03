@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Painel Operacional
 
-## Getting Started
+Painel interno para acompanhar o atendimento (N1/N2/N3) de um conjunto de clientes: cada
+cliente tem seus ambientes, suas versões de sistema e seus chamados (issues) em aberto,
+com histórico de atualizações e aviso automático de chamado parado.
 
-First, run the development server:
+## Funcionalidades
+
+- **Clientes e ambientes**: cada cliente tem um ou mais ambientes (nome + versão) e um
+  link de monitoramento (Grafana).
+- **Chamados (issues)** por cliente, com:
+  - categoria — Infraestrutura, Chamados N2, Monitoramento, RTC, Sob Demanda, Atualização
+    de Versão;
+  - status — Pendente, Aguardando cliente, Resolvido;
+  - vínculo entre chamados (ex.: um chamado local que gerou um chamado N2 correspondente);
+  - histórico de atualizações (updates), cada uma com autor e data.
+- **Sino de notificações**: lista, agrupados por cliente, os chamados parados há mais
+  tempo sem atualização, atualizando a cada 5 minutos.
+- **Papéis de usuário**: Residente, Consultor, N2, N3, Relacionamento e Gestor. Acesso
+  completo (a todos os clientes) é reservado a N2, N3, Relacionamento e Gestor; os demais
+  veem só os clientes atribuídos a eles.
+- **Admin**: tela de gestão de usuários (criação, papel, clientes atribuídos) e de clientes.
+- **Autenticação** por e-mail/senha (NextAuth + Prisma), com troca de senha pelo próprio
+  usuário.
+- **Modo escuro** (next-themes).
+
+## Stack
+
+- [Next.js 14](https://nextjs.org/) (App Router) + TypeScript
+- [Prisma](https://www.prisma.io/) + PostgreSQL
+- [NextAuth](https://authjs.dev/) (credenciais, com Prisma Adapter)
+- Tailwind CSS + shadcn/ui (Radix UI)
+- Deploy: [Railway](https://railway.app/) (`railway.toml`, com `trustHost` para rodar atrás do proxy da plataforma)
+
+## Como rodar localmente
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env     # preencha DATABASE_URL, AUTH_SECRET e NEXTAUTH_URL
+npx prisma migrate dev
+npm run db:seed          # opcional: dados iniciais
+npm run dev               # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Variáveis de ambiente (`.env`):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variável | O que é |
+|---|---|
+| `DATABASE_URL` | Conexão PostgreSQL |
+| `AUTH_SECRET` | Chave do NextAuth (gere com `openssl rand -base64 32`) |
+| `NEXTAUTH_URL` | URL pública da aplicação (em produção, a URL do Railway) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deploy
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Configurado para o [Railway](https://railway.app/) via `railway.toml`. O NextAuth roda
+com `trustHost: true` para funcionar corretamente atrás do proxy reverso da plataforma.
